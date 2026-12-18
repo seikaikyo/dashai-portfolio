@@ -27,6 +27,8 @@ const MAX_PER_MINUTE = 60;
 let sql: ReturnType<typeof neon> | null = null;
 let windowStart = 0;
 let sentInWindow = 0;
+// follow 另外算：被跟蹤的人連打再多，也擠不掉咬餌紀錄
+let followInWindow = 0;
 
 export async function recordCanaryEvent(site: string, e: CanaryEvent, canary: string): Promise<void> {
   const url = (process.env.CANARY_DB_URL ?? "").trim();
@@ -35,9 +37,15 @@ export async function recordCanaryEvent(site: string, e: CanaryEvent, canary: st
   if (now - windowStart >= 60_000) {
     windowStart = now;
     sentInWindow = 0;
+    followInWindow = 0;
   }
-  if (sentInWindow >= MAX_PER_MINUTE) return;
-  sentInWindow += 1;
+  if (e.kind === "follow") {
+    if (followInWindow >= MAX_PER_MINUTE) return;
+    followInWindow += 1;
+  } else {
+    if (sentInWindow >= MAX_PER_MINUTE) return;
+    sentInWindow += 1;
+  }
   sql ??= neon(url);
   // 金絲雀的值不進紀錄，對方把它塞在識別字串裡也一樣
   const mask = (v: string) => (canary ? v.split(canary).join("[canary]") : v);
