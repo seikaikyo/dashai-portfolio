@@ -16,6 +16,8 @@ export interface CanaryEvent {
   ua: string;
   /** 雜湊編號（lib/canary-follow），follow 一定要有 */
   actor?: string;
+  /** 國家兩碼（Vercel 的 x-vercel-ip-country），攻擊路線頁顯示國旗用 */
+  country?: string;
 }
 
 // 資料庫閒置時會暫停，第一筆要等它醒來，所以給 8 秒
@@ -52,8 +54,8 @@ export async function recordCanaryEvent(site: string, e: CanaryEvent, canary: st
   const mask = (v: string) => (canary ? v.split(canary).join("[canary]") : v);
   try {
     await sql.query(
-      "select canary.record($1, $2, $3, $4, $5, $6, $7, $8, $9)",
-      [site, e.kind, e.channel, e.ip, e.chain, e.method, mask(e.path), mask(e.ua), e.actor ?? ""],
+      "select canary.record($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)",
+      [site, e.kind, e.channel, e.ip, e.chain, e.method, mask(e.path), mask(e.ua), e.actor ?? "", (e.country ?? "").toUpperCase()],
       { fetchOptions: { signal: AbortSignal.timeout(RECORD_TIMEOUT_MS) } },
     );
   } catch {
