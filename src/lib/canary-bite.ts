@@ -3,21 +3,21 @@ import { hmacHex, sameHex } from "./canary-follow";
 // 真的咬餌時通知戰情頁。只送站名與時間並簽章；要不要處理由戰情頁決定，不信任這裡送的內容。
 // 演練與自我檢測不送。失敗吞掉：通知掛了不能影響誘餌的回應。
 
-export const BITE_ENDPOINT = "https://sec.seikai.dev/api/internal/canary-bite";
+const BITE_ENDPOINT = "https://sec.seikai.dev/api/internal/canary-bite";
 const DRILL_UA = "owner-canary-trip-test";
 const SELF_CHECK_UA = "trace-demo-security-self-check";
 /** 簽章的時間跟收到的時間差超過 2 分鐘就不收，擋重送舊請求 */
-export const BITE_MAX_SKEW_MS = 120_000;
+const BITE_MAX_SKEW_MS = 120_000;
 
 function key(): string {
   return (process.env.CANARY_ACTOR_KEY ?? "").trim();
 }
 
-export function isRealBite(ua: string): boolean {
+function isRealBite(ua: string): boolean {
   return !ua.startsWith(DRILL_UA) && ua !== SELF_CHECK_UA;
 }
 
-export async function biteSignature(site: string, ts: number): Promise<string> {
+async function biteSignature(site: string, ts: number): Promise<string> {
   const k = key();
   return k ? hmacHex(k, `bite\n${site}\n${ts}`) : "";
 }
