@@ -1,4 +1,5 @@
 import { neon } from "@neondatabase/serverless";
+import { notifyBite } from "./canary-bite";
 
 // 誘餌與金絲雀的完整紀錄，寫進 canary-live 資料庫的 canary.events（保存一年）。
 // CANARY_DB_URL 是只能呼叫 canary.record() 的帳號：讀不到表，也碰不到其他資料，
@@ -57,5 +58,19 @@ export async function recordCanaryEvent(site: string, e: CanaryEvent, canary: st
     );
   } catch {
     // 不記錯誤內容：連線字串可能出現在錯誤訊息裡
+    return;
   }
+  if (e.kind !== "follow") await inBackground(notifyBite(site, e.ua));
 }
+
+type Background = { waitUntil?: (p: Promise<unknown>) => void };
+
+/** 通知放到回應之後跑（Vercel 的 waitUntil），不讓誘餌回應等它；本機沒有就直接等 */
+async function inBackground(p: Promise<void>): Promise<void> {
+  const ctx = (globalThis as Record<symbol, { get?: () => Background | undefined } | undefined>)[
+    Symbol.for("@vercel/request-context")
+  ]?.get?.();
+  if (ctx?.waitUntil) ctx.waitUntil(p);
+  else await p;
+}
+
