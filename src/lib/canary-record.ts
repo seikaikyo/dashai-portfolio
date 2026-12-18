@@ -1,18 +1,20 @@
 import { neon } from "@neondatabase/serverless";
 
-// 誘餌與金絲雀的完整紀錄，寫進 redteam 資料庫的 canary.events（保存一年）。
+// 誘餌與金絲雀的完整紀錄，寫進 canary-live 資料庫的 canary.events（保存一年）。
 // CANARY_DB_URL 是只能呼叫 canary.record() 的帳號：讀不到表，也碰不到其他資料，
 // 外洩了最多只能多寫幾列，而且函式裡有每分鐘的筆數上限。
 // 紀錄失敗不影響回應：寧可少一筆紀錄，也不讓訪客看到錯誤。
 
 export interface CanaryEvent {
-  kind: "decoy" | "canary";
+  kind: "decoy" | "canary" | "follow";
   channel: string;
   ip: string;
   chain: string;
   method: string;
   path: string;
   ua: string;
+  /** 雜湊編號（lib/canary-follow），follow 一定要有 */
+  actor?: string;
 }
 
 // 資料庫閒置時會暫停，第一筆要等它醒來，所以給 8 秒
@@ -38,11 +40,11 @@ export async function recordCanaryEvent(site: string, e: CanaryEvent, canary: st
   sentInWindow += 1;
   sql ??= neon(url);
   // 金絲雀的值不進紀錄，對方把它塞在識別字串裡也一樣
-  const ua = canary ? e.ua.split(canary).join("[canary]") : e.ua;
+  const mask = (v: string) => (canary ? v.split(canary).join("[canary]") : v);
   try {
     await sql.query(
-      "select canary.record($1, $2, $3, $4, $5, $6, $7, $8)",
-      [site, e.kind, e.channel, e.ip, e.chain, e.method, e.path, ua],
+      "select canary.record($1, $2, $3, $4, $5, $6, $7, $8, $9)",
+      [site, e.kind, e.channel, e.ip, e.chain, e.method, mask(e.path), mask(e.ua), e.actor ?? ""],
       { fetchOptions: { signal: AbortSignal.timeout(RECORD_TIMEOUT_MS) } },
     );
   } catch {
