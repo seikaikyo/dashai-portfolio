@@ -100,5 +100,13 @@ export async function cookieActor(cookieHeader: string | null): Promise<string> 
   const [, actor, exp, sig] = m;
   if (parseInt(exp, 36) <= Date.now()) return "";
   const want = (await hmacHex(raw, `cookie\n${actor}\n${exp}`)).slice(0, 16);
-  return want === sig ? actor : "";
+  return sameHex(want, sig) ? actor : "";
+}
+
+/** 固定時間比對：逐字比完才回答，不讓人從回應時間一碼一碼猜出簽章 */
+function sameHex(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
 }
