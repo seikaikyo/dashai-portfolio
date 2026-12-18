@@ -1,7 +1,7 @@
-import * as Sentry from "@sentry/nextjs";
 import { NextResponse, type NextRequest } from "next/server";
 import { canaryChannel, decoyEnv, readCanary } from "@/lib/canary";
 import { recordCanaryEvent } from "@/lib/canary-record";
+import { sendCanaryAlert } from "@/lib/canary-alert";
 
 // /.env 回誘餌；/api/* 帶著金絲雀就告警。兩種都寫進紀錄表，每一筆都留。
 // 告警節流：每個執行個體 15 分鐘最多一則，否則知道值的人能靠連送把信箱灌爆。
@@ -45,16 +45,16 @@ export async function proxy(request: NextRequest) {
   const now = Date.now();
   if (now - lastAlertAt >= ALERT_INTERVAL_MS) {
     lastAlertAt = now;
-    // 訊息跟三個後端一致，每日巡檢靠 issue 標題裡的這個字串認金絲雀告警。
-    // 用 captureException 不用 captureMessage：後者在正式站被轉成帶堆疊的例外，標題變成「Object.?」
-    const err = new Error("scanner_watch canary-used");
-    err.name = "CanaryUsed";
-    Sentry.captureException(err, {
-      level: "error",
-      tags: { canary: SITE, via: channel, path: url.pathname, ip },
-      extra: { method: request.method, ua: ua.slice(0, 200) },
+    // 直接送 envelope，不經 Sentry SDK：正式站 proxy 裡 SDK 的事件沒有送達（見 lib/canary-alert）
+    const mask = (v: string) => v.split(canary).join("[canary]");
+    await sendCanaryAlert(process.env.NEXT_PUBLIC_SENTRY_DSN ?? "", {
+      site: SITE,
+      via: channel,
+      path: mask(url.pathname),
+      ip,
+      method: request.method,
+      ua: mask(ua),
     });
-    await Sentry.flush(2000);
   }
   return NextResponse.next();
 }
