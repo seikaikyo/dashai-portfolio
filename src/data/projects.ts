@@ -81,22 +81,22 @@ export const projects: Project[] = [
   },
 
   {
-    id: 'trace-demo',
+    id: 'sec-posture',
     name: {
-      'zh-TW': 'Trace Demo - 七層分散式追蹤與根因歸因',
-      en: 'Trace Demo - 7-Layer Distributed Tracing with Root Cause Attribution',
-      ja: 'Trace Demo - 7層分散トレーシングと根本原因特定'
+      'zh-TW': '資安戰情頁 - 各站資安態勢與金絲雀即時轉播',
+      en: 'Security Posture - Site Security Status with Live Canary Broadcast',
+      ja: 'セキュリティ体制 - 各サイトの状況とカナリアのライブ中継'
     },
     description: {
-      'zh-TW': '用統一 trace ID 串起 7 個 layer（ISP / Host / VM / 應用 / 服務 / 資料庫 / 備援）的 timing 與 status，自動做根因歸因，把使用者反映、技術解析、建議 action 三段直接寫到 dashboard。內建拓樸設計器可編輯節點與連線，四種視覺風格。Next.js + shadcn + Sentry',
-      en: 'Unified trace ID stitching timing and status across 7 layers (ISP / Host / VM / Application / Service / Database / Backup), with automatic root cause attribution that surfaces user-reported symptom, technical analysis, and suggested action on the dashboard. Built-in topology designer for editing nodes and edges. Four visual styles. Next.js + shadcn + Sentry',
-      ja: '統一 trace ID で 7 層（ISP / Host / VM / アプリ / サービス / DB / バックアップ）の timing と status を連結し、自動で根本原因を特定。ユーザー報告・技術解析・推奨アクションをダッシュボードに表示。トポロジーデザイナーでノードとエッジを編集可能。4つのビジュアルスタイル。Next.js + shadcn + Sentry'
+      'zh-TW': '自家各站的資安狀態集中在一頁：稽核發現與修補提交、事件重演、手動即時檢測、OWASP 對照。各站埋了誘餌與金絲雀，有人拿走或使用時，紀錄寫進 Postgres，頁面透過 Neon Realtime 幾秒內切換成轉播。公開畫面只顯示時間、站名、方法與路徑，不顯示來源位址。Next.js + Neon + Sentry',
+      en: 'One page for the security status of my sites: audit findings and fix commits, incident replay, on-demand live checks, and an OWASP mapping. Every site carries decoys and canaries; when one is taken or used, the record lands in Postgres and the page switches to a live broadcast within seconds through Neon Realtime. The public view shows time, site, method and path only, never the source address. Next.js + Neon + Sentry',
+      ja: '自分のサイト群のセキュリティ状況を 1 ページに集約：監査の指摘と修正コミット、インシデントの再現、手動のライブ検査、OWASP 対照。各サイトにおとりとカナリアを置き、持ち出しや使用があれば Postgres に記録し、Neon Realtime で数秒以内にライブ中継へ切り替わります。公開画面に出すのは時刻・サイト名・メソッド・パスのみで、送信元アドレスは出しません。Next.js + Neon + Sentry'
     },
     category: 'side-project',
-    tags: ['nextjs', 'react', 'typescript', 'tailwindcss', 'shadcn', 'vercel'],
+    tags: ['nextjs', 'react', 'typescript', 'tailwindcss', 'neon', 'vercel'],
     year: 2026,
     scale: 'prototype',
-    url: 'https://trace-demo.seikai.dev',
+    url: 'https://sec.seikai.dev',
   },
 
   {
