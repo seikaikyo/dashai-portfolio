@@ -30,6 +30,7 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
     method: request.method,
     ua,
     country: request.headers.get("x-vercel-ip-country") ?? "",
+    headers: request.headers,
   };
 
   if (!isDecoy && !channel) {

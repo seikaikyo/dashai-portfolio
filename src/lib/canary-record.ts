@@ -18,6 +18,54 @@ export interface CanaryEvent {
   actor?: string;
   /** 國家兩碼（Vercel 的 x-vercel-ip-country），攻擊路線頁顯示國旗用 */
   country?: string;
+  /** 請求標頭：只取白名單（canaryExtra），判斷用戶端類型用；憑證類標頭的值不收 */
+  headers?: Headers;
+}
+
+// 請求標頭白名單，鍵對應 canary.record() 的 p_extra（openspec/changes/canary-attacker-context.md）。
+// Authorization、Cookie、x-api-key 這類帶憑證的不在名單裡。
+const EXTRA_HEADERS: Record<string, string> = {
+  accept: "accept",
+  "accept-language": "accept_language",
+  "accept-encoding": "accept_encoding",
+  "sec-fetch-site": "sec_fetch_site",
+  "sec-fetch-mode": "sec_fetch_mode",
+  "sec-fetch-dest": "sec_fetch_dest",
+  "sec-ch-ua": "sec_ch_ua",
+  "sec-ch-ua-platform": "sec_ch_ua_platform",
+  "sec-ch-ua-mobile": "sec_ch_ua_mobile",
+  "upgrade-insecure-requests": "upgrade_insecure_requests",
+  referer: "referer",
+  "signature-agent": "signature_agent",
+  // Vercel 依網路出口給的地區與時區，不是對方送的
+  "x-vercel-ip-country-region": "region",
+  "x-vercel-ip-timezone": "timezone",
+};
+// 平台自己加的標頭不算對方送的，標頭名稱清單裡拿掉
+const PLATFORM_HEADER = /^(x-vercel-|x-forwarded-|x-middleware-|x-invoke-|x-invocation-id$|x-real-ip$|forwarded$|x-matched-path$)/;
+const EXTRA_MAX = 120;
+
+/** 從請求標頭取白名單欄位，值先遮掉金絲雀再截長度（資料庫函式還會再過濾一次） */
+export function canaryExtra(h: Headers, mask: (v: string) => string): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [name, key] of Object.entries(EXTRA_HEADERS)) {
+    const v = h.get(name);
+    if (v) out[key] = mask(v).slice(0, EXTRA_MAX);
+  }
+  // Vercel 的城市是網址編碼過的
+  const city = h.get("x-vercel-ip-city");
+  if (city) {
+    let decoded = city;
+    try {
+      decoded = decodeURIComponent(city);
+    } catch {
+      // 編碼壞掉就存原樣
+    }
+    out.city = decoded.slice(0, EXTRA_MAX);
+  }
+  const names = [...h.keys()].filter((n) => !PLATFORM_HEADER.test(n));
+  if (names.length > 0) out.header_names = mask(names.join(",")).slice(0, 300);
+  return out;
 }
 
 // 資料庫閒置時會暫停，第一筆要等它醒來，所以給 8 秒
@@ -54,8 +102,12 @@ export async function recordCanaryEvent(site: string, e: CanaryEvent, canary: st
   const mask = (v: string) => (canary ? v.split(canary).join("[canary]") : v);
   try {
     await sql.query(
-      "select canary.record($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)",
-      [site, e.kind, e.channel, e.ip, e.chain, e.method, mask(e.path), mask(e.ua), e.actor ?? "", (e.country ?? "").toUpperCase()],
+      "select canary.record($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11::jsonb)",
+      [
+        site, e.kind, e.channel, e.ip, e.chain, e.method, mask(e.path), mask(e.ua), e.actor ?? "",
+        (e.country ?? "").toUpperCase(),
+        JSON.stringify(e.headers ? canaryExtra(e.headers, mask) : {}),
+      ],
       { fetchOptions: { signal: AbortSignal.timeout(RECORD_TIMEOUT_MS) } },
     );
   } catch {
