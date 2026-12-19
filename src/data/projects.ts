@@ -26,9 +26,9 @@ export const projects: Project[] = [
   {
     id: 'amc-analytics',
     name: {
-      'zh-TW': 'AMC Analytics Demo - AMC 濾網資料科學方法論',
-      en: 'AMC Analytics Demo - AMC Filter Data Science Methodology',
-      ja: 'AMC Analytics Demo - AMC フィルター・データサイエンス手法'
+      'zh-TW': 'AMC Analytics Demo - AMC 濾網資料科學方法論 (暫停中)',
+      en: 'AMC Analytics Demo - AMC Filter Data Science Methodology (Paused)',
+      ja: 'AMC Analytics Demo - AMC フィルター・データサイエンス手法 (一時停止中)'
     },
     description: {
       'zh-TW': '用公開資料重現前公司 NDA 限制下做的 AMC 濾網分析方法論。三個模型：Thomas 破過曲線 + XGBoost（R² 0.84）、LSTM + CatBoost 週期衰減（MAE 0.46）、Isolation Forest 批次異常（F1 0.84）。完整 MLOps：PSI + KS drift、週排程 retrain、BigQuery 指標歷史、drift 儀表板。Next.js 16 + FastAPI + BigQuery + GCP',
@@ -39,25 +39,25 @@ export const projects: Project[] = [
     tags: ['nextjs', 'react', 'typescript', 'tailwindcss', 'shadcn', 'fastapi', 'xgboost', 'catboost', 'pytorch', 'bigquery', 'gcp', 'vercel', 'render'],
     year: 2026,
     scale: 'prototype',
-    url: 'https://amc-analytics.seikai.dev',
   },
 
   {
     id: 'fab-analytics',
     name: {
-      'zh-TW': 'Fab Analytics - 半導體前段資料科學展示 (暫停中)',
-      en: 'Fab Analytics - Semiconductor Front-End Data Science Showcase (Paused)',
-      ja: 'Fab Analytics - 半導体前工程データサイエンス展示 (一時停止中)'
+      'zh-TW': 'Fab Analytics - 半導體前段資料科學展示',
+      en: 'Fab Analytics - Semiconductor Front-End Data Science Showcase',
+      ja: 'Fab Analytics - 半導体前工程データサイエンス展示'
     },
     description: {
-      'zh-TW': '用模擬資料展示半導體前段（wafer / lot / 設備 / 感測器 / 缺陷，製程節點 N3-N14）的端到端資料科學能力。BigQuery ETL、XGBoost / CatBoost 模型訓練、Isolation Forest 異常偵測、特徵重要度、資料治理模式。資料全為模擬，不取自任何公司。Next.js + FastAPI + BigQuery + GCP',
-      en: 'End-to-end fab front-end data science on simulated data (wafers / lots / equipment / sensors / defects, nodes N3-N14). BigQuery ETL, XGBoost / CatBoost training, Isolation Forest anomaly detection, feature importance, data governance patterns. All data simulated, not derived from any company. Next.js + FastAPI + BigQuery + GCP',
-      ja: 'シミュレーションデータで半導体前工程（wafer / lot / 設備 / センサー / 欠陥、プロセスノード N3-N14）のエンドツーエンドデータサイエンスを展示。BigQuery ETL、XGBoost / CatBoost 学習、Isolation Forest 異常検知、特徴量重要度、データガバナンス。データは全てシミュレーション、特定企業由来ではありません。Next.js + FastAPI + BigQuery + GCP'
+      'zh-TW': '用模擬資料展示半導體前段（wafer / lot / 設備 / 感測器 / 缺陷，製程節點 N3-N14）的端到端資料科學能力。XGBoost / CatBoost 良率預測、Isolation Forest 異常偵測、特徵重要度。模型用 Python 訓練，匯出樹狀結構由 Go 後端直接計算，啟動時跟 Python 輸出比對。資料全為模擬，不取自任何公司。Next.js + Go',
+      en: 'End-to-end fab front-end data science on simulated data (wafers / lots / equipment / sensors / defects, nodes N3-N14). XGBoost / CatBoost yield prediction, Isolation Forest anomaly detection, feature importance. Models are trained in Python, exported as tree structures and evaluated directly by a Go backend, checked against the Python outputs at startup. All data simulated, not derived from any company. Next.js + Go',
+      ja: 'シミュレーションデータで半導体前工程（wafer / lot / 設備 / センサー / 欠陥、プロセスノード N3-N14）のエンドツーエンドデータサイエンスを展示。XGBoost / CatBoost による歩留まり予測、Isolation Forest 異常検知、特徴量重要度。モデルは Python で学習し、木構造を書き出して Go バックエンドが直接計算、起動時に Python の出力と照合します。データは全てシミュレーション、特定企業由来ではありません。Next.js + Go'
     },
     category: 'side-project',
-    tags: ['nextjs', 'react', 'typescript', 'tailwindcss', 'shadcn', 'fastapi', 'xgboost', 'catboost', 'bigquery', 'gcp', 'vercel', 'render'],
+    tags: ['nextjs', 'react', 'typescript', 'tailwindcss', 'shadcn', 'go', 'xgboost', 'catboost', 'vercel', 'render'],
     year: 2026,
     scale: 'prototype',
+    url: 'https://fab-analytics.seikai.dev',
   },
 
   {
@@ -102,9 +102,9 @@ export const projects: Project[] = [
   {
     id: 'motion-study',
     name: {
-      'zh-TW': 'Motion Study - 動作對照分析',
-      en: 'Motion Study - Operator Motion Comparison',
-      ja: 'Motion Study - 動作対照分析'
+      'zh-TW': 'Motion Study - 動作對照分析 (暫停中)',
+      en: 'Motion Study - Operator Motion Comparison (Paused)',
+      ja: 'Motion Study - 動作対照分析 (一時停止中)'
     },
     description: {
       'zh-TW': '把老手的標準作業與待改善的對象作業並排，逐動素對齊時間軸、量化差異。標準工時（觀測時間 × 評比 × (1+寬放)）、動素分類佔比（有效/輔助/無效）、逐動素對照報告附 ECRS 對策，勾選對策即時重算改善後週期。兩個場景：電子桌面組裝、豬肉分切。三語介面、全 client-only、合成示範資料。Next.js 16 + React 19 + Tailwind v4',
@@ -115,7 +115,6 @@ export const projects: Project[] = [
     tags: ['nextjs', 'react', 'typescript', 'tailwindcss', 'vercel'],
     year: 2026,
     scale: 'prototype',
-    url: 'https://motion.seikai.dev',
   },
 
   // === 產業經歷 (industry) ===
@@ -281,9 +280,9 @@ export const projects: Project[] = [
   {
     id: 'shopfloor',
     name: {
-      'zh-TW': 'shopfloor - 某食品集團生產表單數位化雛形 (暫停中)',
-      en: 'shopfloor - Shop Floor Control Prototype for a Food-Industry Group (Paused)',
-      ja: 'shopfloor - 某食品グループ 生産現場管理システム試作版 (一時停止中)'
+      'zh-TW': 'shopfloor - 某食品集團生產表單數位化雛形 (已停運)',
+      en: 'shopfloor - Shop Floor Control Prototype for a Food-Industry Group (Discontinued)',
+      ja: 'shopfloor - 某食品グループ 生産現場管理システム試作版 (運用終了)'
     },
     description: {
       'zh-TW': '某食品集團生產表單數位化雛形（Shop Floor Control / SFC）。平板優先 PWA，以該集團內部實際導入上線為目標，非 demo 展示。Phase 1 範圍：屠體秤重 OCR（glm-ocr 紅漆豬號辨識）+ 加工課工時表 + 線性簽核 + 電子磅秤 PoC',
@@ -632,9 +631,9 @@ export const projects: Project[] = [
   {
     id: 'jlpt-n1-learner',
     name: {
-      'zh-TW': 'JLPT 學習系統',
-      en: 'JLPT Learning System',
-      ja: 'JLPT 学習システム'
+      'zh-TW': 'JLPT 學習系統 (暫停中)',
+      en: 'JLPT Learning System (Paused)',
+      ja: 'JLPT 学習システム (一時停止中)'
     },
     description: {
       'zh-TW': 'Claude AI 自適應學習，N5-N1 全級別支援、文法弱項追蹤、讀解練習、聽解男女聲切換、語速調整',
@@ -662,14 +661,14 @@ export const projects: Project[] = [
     tags: ['vue3', 'primevue', 'typescript', 'fastapi', 'sqlmodel', 'chartjs'],
     year: 2026,
     scale: 'personal',
-    url: 'https://github.com/seikaikyo/toeic-practice'
+    url: 'https://toeic.seikai.dev'
   },
   {
     id: 'ai-english-tutor',
     name: {
-      'zh-TW': 'AI 英語面試家教',
-      en: 'AI English Tutor',
-      ja: 'AI英語面接チューター'
+      'zh-TW': 'AI 英語面試家教 (暫停中)',
+      en: 'AI English Tutor (Paused)',
+      ja: 'AI英語面接チューター (一時停止中)'
     },
     description: {
       'zh-TW': '英語面試口說練習平台。27 題面試題庫 + 離線即時計分、語音輸入/輸出（Web Speech API）、AI 文法修正與翻譯、Claude API 深度回饋、藍染設計系統、PWA 離線可用。企業級資安（CSP / Rate Limiting / DOMPurify）+ WCAG AA 無障礙合規',
@@ -680,7 +679,6 @@ export const projects: Project[] = [
     tags: ['vue3', 'primevue', 'typescript', 'fastapi', 'claude', 'vercel', 'render', 'web-speech', 'pwa'],
     year: 2026,
     scale: 'production',
-    url: 'https://english.seikai.dev',
     screenshot: '/screenshots/ai-english-tutor.png',
     narrative: {
       en: "An English speaking practice platform designed around job interview scenarios. Voice input through Web Speech API, grammar analysis and feedback via Claude API. 27 interview questions with offline scoring. Available as a PWA for use without network connectivity.",
